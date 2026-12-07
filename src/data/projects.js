@@ -66,6 +66,17 @@ export const projects = [
     links: [{ label: 'Probeer de app', href: '/wie-rijdt/' }],
   },
   {
+    id: 'rondje',
+    variant: 'full',
+    type: 'Side project',
+    year: '2026',
+    title: 'Rondje',
+    text: 'Met vrienden in het sportcafé is het altijd even kijken wie de volgende ronde haalt, en eerlijk verdeeld was het nooit. Rondje houdt per avond bij wie wat betaalt en drinkt, en wie het laagste saldo heeft moet halen. Bij gelijkspel gaat degene die het minst vaak haalt, en anders beslist het lot. Ga je eerder naar huis, dan reken je meteen af, en aan het eind van de avond rekent de app uit welke tikkies er nog nodig zijn. Ook hier geen database: één telefoon is de kassa.',
+    media: { coaster: 'Rondje' },
+    tags: ['JavaScript', 'Vite'],
+    links: [{ label: 'Probeer de app', href: '/rondje/' }],
+  },
+  {
     id: 'knop',
     variant: 'full-dark',
     type: 'Game',

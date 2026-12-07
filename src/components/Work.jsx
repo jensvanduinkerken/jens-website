@@ -28,6 +28,20 @@ function Media({ media }) {
   if (media.blue) return <div className="card__media card__media--blue">{media.blue}</div>
   if (media.belt) return <div className="card__media card__media--belt">{media.belt}</div>
   if (media.button) return <RedButton />
+  if (media.coaster) {
+    return (
+      <div className="card__media card__media--coaster">
+        <div className="coaster">
+          <span className="coaster__text">{media.coaster}</span>
+          <svg className="coaster__tally" viewBox="0 0 74 22" aria-hidden="true">
+            {[2, 7, 12, 17].map(x => <line key={x} x1={x} y1="3" x2={x} y2="19" />)}
+            <line x1="0" y1="15" x2="19" y2="7" />
+            {[28, 33, 38].map(x => <line key={x} x1={x} y1="3" x2={x} y2="19" />)}
+          </svg>
+        </div>
+      </div>
+    )
+  }
   if (media.plate) {
     return (
       <div className="card__media card__media--plate">

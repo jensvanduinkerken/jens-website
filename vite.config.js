@@ -8,6 +8,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         wieRijdt: 'wie-rijdt/index.html',
+        rondje: 'rondje/index.html',
       },
     },
   },
