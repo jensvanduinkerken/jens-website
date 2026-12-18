@@ -121,15 +121,10 @@ body:has(#toast:not([hidden])) main{padding-bottom:110px}
 .sw::after{content:"";position:absolute;left:8px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.35);transition:translate .15s}
 .sw[aria-checked=true]::before{background:var(--green)}.sw[aria-checked=true]::after{translate:24px 0}
 .x{padding:0;width:44px;color:var(--red)}
-.stats{width:100%;border-collapse:collapse;font-size:15px}
-.stats td,.stats th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
-.stats td:first-child,.stats th:first-child{text-align:left}
 </style>
 <div id="t-set" class="set" hidden>
   <h2>Wie is er vanavond</h2><p class="muted" style="margin:0 0 10px">Schuifje aan is aanwezig. Tik op een naam om hem te wijzigen.</p><div class="ed m" id="mem"></div><button data-a="addp">+ Persoon</button>
   <h2>Kaart en prijzen</h2><p class="muted" style="margin:0 0 10px">Tik op een groep om de producten en prijzen te zien.</p><div id="drk"></div>
-  <h2>Wie haalt het vaakst</h2>
-  <table class="stats"><thead><tr><th>Naam</th><th>Avonden</th><th>Gehaald</th><th>Per avond</th></tr></thead><tbody id="st"></tbody></table>
   <p class="muted">De prijzen komen van de kaart van The Prepp Club. Alles blijft op deze telefoon.</p>
 </div>
 </main>
@@ -323,7 +318,6 @@ function tally(n,what){
 }
 const cls=b=>b<-0.5?'neg':b>0.5?'pos':'';
 
-function stats(){$('st').innerHTML=S.members.map(m=>{const s=S.stats[m.id]||{ev:0,got:0};return `<tr><td>${esc(m.name)}</td><td>${s.ev}</td><td>${s.got}</td><td>${s.ev?(s.got/s.ev).toFixed(1):'–'}</td></tr>`}).join('')}
 function render(){
   const ev=E(),ids=present(),act=active(),any=ev.rounds.length>0,set=tab==='set';
   if(!any)ev.date=null;
@@ -352,7 +346,6 @@ function render(){
   $('closeEve').textContent=armed==='close'?'Zeker? Dit wist de avond':'Avond afsluiten';
   $('mem').innerHTML=S.members.map(m=>{const on=act.includes(m.id),gone=ev.left.includes(m.id)&&ids.includes(m.id);return `<div><input value="${esc(m.name)}" data-mn="${m.id}" aria-label="Naam" autocomplete="off"><button class="sw" role="switch" aria-checked="${on}" data-a="here" data-id="${m.id}" aria-label="${esc(m.name)} is er"></button><button class="x" data-a="delm" data-id="${m.id}" aria-label="Verwijder ${esc(m.name)}">✕</button>${gone?`<small>Naar huis${ev.leftAt[m.id]?' om '+ev.leftAt[m.id]:''}, rekent later af</small>`:''}</div>`}).join('');
   $('drk').innerHTML=CATS.map(c=>{const ds=S.drinks.filter(d=>d.cat===c);return `<details class="cat" data-cat="${c}" ${openCats.has(c)?'open':''}><summary><span><b>${c} (${ds.length})</b><small>${ds.map(d=>esc(d.name)).join(', ')||'Nog leeg, voeg zelf iets toe'}</small></span><i class="chev"></i></summary><div class="ed">${ds.map(d=>`<div><input value="${esc(d.name)}" data-dn="${d.id}" aria-label="Product"><input type="number" step="0.05" min="0" inputmode="decimal" value="${(d.price/100).toFixed(2)}" data-dp="${d.id}" aria-label="Prijs in euro"><button class="x" data-a="deld" data-id="${d.id}" aria-label="Verwijder ${esc(d.name)}">✕</button></div>`).join('')}</div><button data-a="addd" data-c="${c}">+ Product</button></details>`}).join('');
-  stats();
 }
 
 function renderSheet(){
@@ -470,7 +463,7 @@ document.body.addEventListener('click',e=>{
 // Alleen opslaan, niet opnieuw tekenen: anders verdwijnt de knop waar je net op tikt.
 document.body.addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(t.id==='buyer'){buyer=t.value;renderSheet()}
-  if(d.mn||d.dn){const x=(d.mn?S.members:S.drinks).find(x=>x.id===(d.mn||d.dn));if(x){x.name=t.value.trim()||x.name;t.value=x.name}save();stats()}
+  if(d.mn||d.dn){const x=(d.mn?S.members:S.drinks).find(x=>x.id===(d.mn||d.dn));if(x){x.name=t.value.trim()||x.name;t.value=x.name}save()}
   if(d.dp){const x=S.drinks.find(y=>y.id===d.dp),v=Math.round(parseFloat(String(t.value).replace(',','.'))*100);if(x){if(v>=0)x.price=v;t.value=(x.price/100).toFixed(2)}save()}
 });
 document.addEventListener('visibilitychange',()=>{if(!E().date)$('date').textContent=today()});
