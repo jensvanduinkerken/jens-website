@@ -166,6 +166,9 @@ body:has(#toast:not([hidden])) main{padding-bottom:110px}
 .seg button:first-child{border-radius:12px 0 0 12px}.seg button:last-child{border-radius:0 12px 12px 0;border-left:0}
 .seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .step{display:flex;align-items:center;gap:4px}.step button{width:44px;padding:0;font-size:20px}.step span{min-width:34px;text-align:center;font-weight:600}
+.pp{display:grid;gap:2px}.pp>.chip{justify-self:start;margin-bottom:6px;font-weight:600}
+.pp>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}.pp b{font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.pp .has b,.pp .has span{font-weight:600;color:var(--red)}
 .tray{padding:14px 0 4px}.tray h3{font-size:15px;margin:0 0 4px}.tray p{margin:0;padding:6px 0;display:flex;justify-content:space-between;gap:10px;font-size:15px}
 .sh-f{position:sticky;bottom:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}
 .sh-f small{display:block;color:var(--soft)}.sh-f>span{flex:1}
@@ -280,13 +283,14 @@ const lastDrink=id=>{for(let k=E().rounds.length-1;k>=0;k--){const it=E().rounds
 // Bij aanpassen houdt een product de prijs die het toen had (snap), ook als de kaart intussen anders is.
 const item=d=>snap[d]||prod(d);
 const crew=()=>sheet&&sheet.edit?present():active();
-// draft: {productId:{who:[ids],q:aantal,s:samen delen}}
-const lines=()=>Object.entries(draft).filter(([d,l])=>l.who.length&&item(d)).map(([d,l])=>({...l,p:item(d)}));
-const units=l=>l.s?l.q:l.q*l.who.length;
+// draft: {productId:{n:{persoonId:aantal},q:aantal porties,s:samen delen}}; bij samen telt n alleen wie er mee-eet
+const eaters=l=>present().filter(id=>l.n[id]>0);
+const lines=()=>Object.entries(draft).filter(([d,l])=>eaters(l).length&&item(d)).map(([d,l])=>({...l,who:eaters(l),p:item(d)}));
+const units=l=>l.s?l.q:l.who.reduce((a,m)=>a+l.n[m],0);
 // Gedeelde hapjes tot op de cent verdelen: de eerste paar betalen eventueel een cent meer.
 function toItems(l){
   const base={d:l.p.id,n:l.p.name,...(isFood(l.p)?{f:1}:{})};
-  if(!l.s)return l.who.flatMap(m=>Array.from({length:l.q},()=>({...base,m,p:l.p.price})));
+  if(!l.s)return l.who.flatMap(m=>Array.from({length:l.n[m]},()=>({...base,m,p:l.p.price})));
   const tot=l.q*l.p.price,k=l.who.length,b=Math.floor(tot/k),r=tot-b*k;
   return l.who.map((m,i)=>({...base,m,p:b+(i<r?1:0),s:1,q:l.q}));
 }
@@ -295,10 +299,9 @@ const people=ids=>ids.map(id=>esc(nm(id))).join(', ');
 function load(r){
   draft={};snap={};
   for(const i of r.items){
-    const l=draft[i.d]||(draft[i.d]={who:[],q:0,s:!!i.s}),p=prod(i.d);
-    if(!l.who.includes(i.m))l.who.push(i.m);
+    const l=draft[i.d]||(draft[i.d]={n:{},q:1,s:!!i.s}),p=prod(i.d);
+    l.n[i.m]=i.s?1:(l.n[i.m]||0)+1;
     if(i.s)continue;
-    if(i.m===l.who[0])l.q++;
     snap[i.d]={id:i.d,name:i.n,price:i.p,cat:p?p.cat:i.f?'Borrel':'Overig'};
   }
   for(const [d,l] of Object.entries(draft))if(l.s){
@@ -307,6 +310,7 @@ function load(r){
     snap[d]={id:d,name:its[0].n,price:sum/l.q,cat:p?p.cat:its[0].f?'Borrel':'Overig'};
   }
 }
+const names=l=>l.who.map(m=>esc(nm(m))+(!l.s&&l.n[m]>1?` ${l.n[m]}×`:'')).join(', ');
 const stuks=n=>n+(n===1?' stuk':' stuks');
 const tikkies=()=>[...E().transfers.map(t=>({...t,done:1})),...settle(present())];
 function tally(n,what){
@@ -357,14 +361,14 @@ function renderSheet(){
     if(!cats.includes(sheet.cat))sheet.cat=cats[0];
     const list=sheet.cat==='Dit rondje'?sheet.had.map(item):S.drinks.filter(d=>sheet.cat==='Vanavond'?recent.has(d.id):d.cat===sheet.cat).map(d=>item(d.id));
     const none=act.filter(id=>!ls.some(l=>l.who.includes(id))),thirsty=act.filter(id=>lastDrink(id)&&!ls.some(l=>!isFood(l.p)&&l.who.includes(id)));
-    const row=d=>{const l=draft[d.id]||{who:[],q:1,s:d.share},op=sheet.open===d.id,all=act.every(id=>l.who.includes(id));
-      return `<div><button class="prh" data-a="open" data-d="${d.id}" aria-expanded="${op}"><span><b>${esc(d.name)}</b>${l.who.length?`<small>${l.q>1?l.q+'× ':''}${people(l.who)}${l.s?' (samen)':''}</small>`:''}</span><span class="eur">${fmt(d.price)}</span><i class="chev"></i></button>${op?`<div class="prb">${isFood(d)||l.s?`<div class="seg"><button class="${l.s?'on':''}" data-a="split" data-d="${d.id}" data-s="1" aria-pressed="${!!l.s}">Samen eten</button><button class="${l.s?'':'on'}" data-a="split" data-d="${d.id}" data-s="" aria-pressed="${!l.s}">Ieder apart</button></div><span class="ask">${l.s?'Wie eten er mee?':'Wie wil er een?'}</span>`:''}<div class="chips"><button class="chip ${all?'sel':''}" data-a="all" data-d="${d.id}" aria-pressed="${all}">Iedereen</button>${act.map(id=>{const on=l.who.includes(id);return `<button class="chip ${on?'sel':''}" data-a="who" data-d="${d.id}" data-m="${id}" aria-pressed="${on}">${esc(nm(id))}</button>`}).join('')}</div><div class="opt"><span class="muted">${l.s?(l.who.length?`Ongeveer ${fmt(d.price*l.q/l.who.length)} per persoon`:'De prijs wordt verdeeld'):'Aantal per persoon'}</span><div class="step"><button data-a="qty" data-d="${d.id}" data-n="-1" aria-label="Eentje minder" ${l.q<2?'disabled':''}>−</button><span>${l.q}×</span><button data-a="qty" data-d="${d.id}" data-n="1" aria-label="Eentje meer">+</button></div></div></div>`:''}</div>`};
+    const row=d=>{const dr=draft[d.id]||{n:{},q:1,s:d.share},l={...dr,who:eaters(dr)},op=sheet.open===d.id,all=act.every(id=>l.who.includes(id));
+      return `<div><button class="prh" data-a="open" data-d="${d.id}" aria-expanded="${op}"><span><b>${esc(d.name)}</b>${l.who.length?`<small>${l.s&&l.q>1?l.q+'× ':''}${names(l)}${l.s?' (samen)':''}</small>`:''}</span><span class="eur">${fmt(d.price)}</span><i class="chev"></i></button>${op?`<div class="prb">${isFood(d)||l.s?`<div class="seg"><button class="${l.s?'on':''}" data-a="split" data-d="${d.id}" data-s="1" aria-pressed="${!!l.s}">Samen eten</button><button class="${l.s?'':'on'}" data-a="split" data-d="${d.id}" data-s="" aria-pressed="${!l.s}">Ieder apart</button></div>`:''}${l.s?`<span class="ask">Wie eten er mee?</span><div class="chips"><button class="chip ${all?'sel':''}" data-a="all" data-d="${d.id}" aria-pressed="${all}">Iedereen</button>${act.map(id=>{const on=l.who.includes(id);return `<button class="chip ${on?'sel':''}" data-a="who" data-d="${d.id}" data-m="${id}" aria-pressed="${on}">${esc(nm(id))}</button>`}).join('')}</div><div class="opt"><span class="muted">${l.who.length?`Ongeveer ${fmt(d.price*l.q/l.who.length)} per persoon`:'De prijs wordt verdeeld'}</span><div class="step"><button data-a="qty" data-d="${d.id}" data-n="-1" aria-label="Eentje minder" ${l.q<2?'disabled':''}>−</button><span>${l.q}×</span><button data-a="qty" data-d="${d.id}" data-n="1" aria-label="Eentje meer">+</button></div></div>`:`<div class="pp"><button class="chip" data-a="all" data-d="${d.id}">Iedereen +1</button>${act.map(id=>{const n=l.n[id]||0;return `<div class="${n?'has':''}"><b>${esc(nm(id))}</b><div class="step"><button data-a="inc" data-d="${d.id}" data-m="${id}" data-n="-1" aria-label="${esc(nm(id))} eentje minder" ${n?'':'disabled'}>−</button><span>${n}</span><button data-a="inc" data-d="${d.id}" data-m="${id}" data-n="1" aria-label="${esc(nm(id))} eentje meer">+</button></div></div>`}).join('')}</div>`}</div>`:''}</div>`};
     const top=sh.scrollTop,left=sh.querySelector('.cats')?.scrollLeft||0;
     sh.innerHTML=`<div class="sh-h"><h2>${ed?'Rondje aanpassen':'Rondje invoeren'}</h2>${x}</div>
     <label class="by">Gehaald door<select id="buyer">${act.map(id=>`<option value="${id}" ${id===buyer?'selected':''}>${esc(nm(id))}</option>`).join('')}</select></label>
     ${!ed&&E().rounds.some(r=>r.items.some(i=>!i.f))?`<button class="again" data-a="again" ${thirsty.length?'':'disabled'}>${ls.length?'De rest hetzelfde drankje':'Zelfde drankjes als net'}</button>`:''}
     <div class="cats">${cats.map(c=>`<button class="chip ${c===sheet.cat?'sel':''}" data-a="cat" data-c="${c}" aria-pressed="${c===sheet.cat}">${c}</button>`).join('')}</div>
-    <div class="ord"><div>${list.map(row).join('')}</div>${ls.length?`<div class="tray"><h3>Op het dienblad</h3>${ls.map(l=>`<p><span>${units(l)}× ${esc(l.p.name)} <span class="muted">${people(l.who)}</span></span><span class="eur">${fmt(l.p.price*units(l))}</span></p>`).join('')}</div>`:''}${ed?'<button class="danger wide" style="margin-top:16px" data-a="delr">Rondje verwijderen</button>':''}</div>
+    <div class="ord"><div>${list.map(row).join('')}</div>${ls.length?`<div class="tray"><h3>Op het dienblad</h3>${ls.map(l=>`<p><span>${units(l)}× ${esc(l.p.name)} <span class="muted">${names(l)}</span></span><span class="eur">${fmt(l.p.price*units(l))}</span></p>`).join('')}</div>`:''}${ed?'<button class="danger wide" style="margin-top:16px" data-a="delr">Rondje verwijderen</button>':''}</div>
     <div class="sh-f"><span>${stuks(n)} · <b class="num eur">${fmt(tot)}</b><small>${!ls.length?'Tik op een product en kies voor wie':none.length?'Nog niks: '+people(none):'Iedereen heeft wat'}</small></span><button class="pri" data-a="save" ${ls.length&&buyer?'':'disabled'}>Opslaan</button></div>`;
     sh.scrollTop=top;sh.querySelector('.cats').scrollLeft=left;
   }else{
@@ -428,14 +432,15 @@ document.body.addEventListener('click',e=>{
     case 'addp':{const nid=uid();S.members.push({id:nid,name:'Persoon '+(S.members.length+1)});ev.present.push(nid);render();const p=document.querySelector(`[data-mn="${nid}"]`);p.focus();p.select();break}
     case 'cat':sheet.cat=b.dataset.c;sheet.open=null;renderSheet();break;
     case 'open':sheet.open=sheet.open===b.dataset.d?null:b.dataset.d;renderSheet();break;
-    case 'all':case 'who':case 'split':case 'qty':{const d=b.dataset.d,l=draft[d]||(draft[d]={who:[],q:1,s:item(d).share}),act=crew();
-      if(a==='all')l.who=act.every(m=>l.who.includes(m))?[]:act;
-      if(a==='who')l.who=act.filter(m=>(m===b.dataset.m)!==l.who.includes(m));
+    case 'all':case 'who':case 'inc':case 'split':case 'qty':{const d=b.dataset.d,l=draft[d]||(draft[d]={n:{},q:1,s:item(d).share}),act=crew(),m=b.dataset.m;
+      if(a==='all'){const full=act.every(x=>l.n[x]>0);for(const x of act)l.n[x]=l.s?(full?0:l.n[x]||1):(l.n[x]||0)+1}
+      if(a==='who')l.n[m]=l.n[m]>0?0:1;
+      if(a==='inc')l.n[m]=Math.max(0,(l.n[m]||0)+Number(b.dataset.n));
       if(a==='split')l.s=!!b.dataset.s;
       if(a==='qty')l.q=Math.max(1,l.q+Number(b.dataset.n));
       renderSheet();break}
     case 'again':{const has=new Set(lines().filter(l=>!isFood(l.p)).flatMap(l=>l.who));
-      for(const m of active()){const d=lastDrink(m);if(!d||has.has(m))continue;const l=draft[d]&&draft[d].who.length?draft[d]:(draft[d]={who:[],q:1,s:false});l.who.push(m)}
+      for(const m of active()){const d=lastDrink(m);if(!d||has.has(m))continue;const l=draft[d]||(draft[d]={n:{},q:1});l.s=false;l.n[m]=1}
       renderSheet();break}
     case 'save':{const ls=lines();if(!ls.length||!buyer)return;
       const data={buyer,u:ls.reduce((s,l)=>s+units(l),0),items:ls.flatMap(toItems)},old=sheet.edit&&ev.rounds.find(q=>q.id===sheet.edit);
