@@ -9,9 +9,9 @@
 <style>
 /* VOICE: kroeg-kassa, snel, met één hand te bedienen, met een knipoog
    IDEA: bierviltjes op tafel, met streepjes zoals de barman ze zet
-   PICTURE: het tafelblad met een viltje per persoon, saldo groot, streepjes eronder
+   PICTURE: het tafelblad met één groot viltje "Wie haalt?", een streepje per rondje; bedragen pas als je erom vraagt
    COLOUR and TYPE: café-rood band, witte viltjes, biergoud voor de grote knop; Archivo Black + Archivo
-   LAYOUT: rode kop met avondtotalen, viltjes in een raster, knoppen onderaan in duimbereik */
+   LAYOUT: rode kop met tandwiel, groot viltje, namen, rondjes; beheer zit achter het tandwiel */
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#120e0c);--ink:light-dark(#1b1714,#f3ede6);--soft:light-dark(#6d635b,#a99d92);--card:light-dark(#fff,#1f1916);--line:light-dark(#e3dbd1,#3a302b);--red:light-dark(#b5121b,#ef4a52);--redbg:light-dark(#b5121b,#5e0a0f);--gold:#f5b800;--goldd:#b78900;--green:light-dark(#1d7a46,#5fd08f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -41,42 +41,39 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background:lin
 
 <style>
 .top{background:var(--redbg);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 0 18px}
-.hd{display:flex;align-items:flex-end;gap:18px}
+.hd{display:flex;align-items:center;gap:18px}
 .hd>div:first-child{flex:1}
 .top h1{margin:0;font-size:38px;line-height:1}
 .home{color:#fff;opacity:.8;font-size:14px;font-weight:600;text-decoration:none;display:inline-block;padding:4px 0}
 .top p{margin:4px 0 0;opacity:.85;font-size:14px}
-.sum{text-align:right}.sum .num{display:block;font-size:24px;line-height:1}.sum small{opacity:.8;font-size:13px}
+.gear{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgb(255 255 255/.16);color:#fff}
 main{padding-block:18px 28px}
 body:has(#toast:not([hidden])) main{padding-bottom:110px}
 </style>
 <div class="scroll" id="scroll">
-<header class="top"><div class="wrap hd"><div><a class="home" href="/">← jens.</a><h1>Rondje</h1><p id="date"></p></div><div class="sum"><span class="num" id="sumR">0</span><small>rondjes</small></div><div class="sum"><span class="num eur" id="sumE">€ 0</span><small>vanavond</small></div></div></header>
+<header class="top"><div class="wrap hd"><div><a class="home" id="home" href="/">← jens.</a><h1 id="title">Rondje</h1><p id="date"></p></div><button class="gear" id="gear" data-tab="set" aria-label="Instellingen" title="Instellingen"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5.6" stroke-width="3"/><path stroke-width="3.4" d="M12 1.6v3.6M12 18.8v3.6M1.6 12h3.6M18.8 12h3.6M4.65 4.65l2.5 2.5M16.85 16.85l2.5 2.5M4.65 19.35l2.5-2.5M16.85 7.15l2.5-2.5"/></svg></button></div></header>
 
 <main class="wrap">
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.tile{position:relative;display:grid;gap:4px;text-align:left;padding:16px;border:0;border-radius:22px;background:var(--card);min-height:136px;align-content:start;box-shadow:inset 0 0 0 6px var(--card),inset 0 0 0 7px var(--line),0 3px 0 var(--line);transition:transform .1s}
-.tile:active{transform:scale(.97)}
-.tn{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:14px}
-.tn::after{content:"";position:absolute;right:16px;top:20px;width:6px;height:6px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(-45deg)}
-.tb{font-size:clamp(24px,7vw,30px);line-height:1.1}
-.tally{display:block;max-width:100%;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;color:var(--soft);margin-top:4px}
-.tile.gone{opacity:.55;box-shadow:inset 0 0 0 1px var(--line)}
-.tag{justify-self:start;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--line)}
-.absent{margin-top:18px}
-.absent .chip{border-style:dashed}
-.log{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}
-.log summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
-.log ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.log li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.log small{display:block;color:var(--soft)}.log button{min-height:38px;font-size:13px}
-.empty{padding:24px 16px;text-align:center;color:var(--soft);grid-column:1/-1}
+.start{display:grid;justify-items:center;gap:22px;padding:10px 0 4px}
+.hero{--c:min(64vw,250px,44vh);width:var(--c);height:var(--c);padding:0;border:0;border-radius:50%;background:var(--gold);color:#1b1714;display:grid;align-content:center;justify-items:center;gap:calc(var(--c)*.05);box-shadow:inset 0 0 0 8px var(--gold),inset 0 0 0 11px #1b1714,0 6px 0 var(--goldd);rotate:-4deg;transition:transform .1s}
+.hero:active{transform:translateY(4px)}
+.hero b{font:calc(var(--c)*.17)/1 "Archivo Black",sans-serif}.hero b.sm{font-size:calc(var(--c)*.125)}
+.tally{display:block;max-width:100%;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.hero .tally{max-width:70%}
+.start>button:last-child{font-weight:600;min-height:48px;padding:0 20px}
+.sec{margin-top:26px}.sec h2{font:600 15px/1.3 Archivo,sans-serif;color:var(--soft);margin-bottom:8px}
+.chip.gone{border-style:dashed;background:none;color:var(--soft)}
+.rounds{list-style:none;margin:0 0 8px;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rounds li+li{border-top:1px solid var(--line)}
+.rounds button{width:100%;min-height:56px;border:0;border-radius:0;display:flex;align-items:center;gap:12px;text-align:left}
+.rounds button>span:first-child{flex:1}.rounds b{font-weight:600}.rounds small{color:var(--soft);font-size:14px}
+.rounds i{font-style:normal;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 </style>
 <div id="t-avond">
-  <div class="grid" id="board"></div>
-  <div class="absent" id="absent"></div>
-  <details class="log"><summary>Rondjes vanavond (<span id="nR">0</span>)</summary><ul id="log"></ul></details>
+  <div class="start"><button class="hero" id="hero" data-a="hero"></button><button data-a="manual" id="manual">Zelf een rondje invoeren</button></div>
+  <section class="sec" id="whoSec"><h2>Wie is er</h2><div class="chips" id="who"></div></section>
+  <section class="sec" id="rSec"><h2>Rondjes vanavond</h2><ul class="rounds" id="log"></ul><button data-a="allr" id="allr"></button></section>
 </div>
 
 <style>
@@ -111,36 +108,37 @@ body:has(#toast:not([hidden])) main{padding-bottom:110px}
 .ed{display:grid;gap:8px;margin-bottom:10px}
 .ed div{display:grid;grid-template-columns:minmax(0,1fr) 100px 44px;gap:6px}
 .cat{border-top:1px solid var(--line)}.cat summary{min-height:48px;display:flex;justify-content:space-between;align-items:center;font-weight:600;cursor:pointer}.cat summary small{color:var(--soft)}.cat>button{margin-bottom:14px}
-.ed.m div{grid-template-columns:minmax(0,1fr) 44px}
+.ed.m div{grid-template-columns:minmax(0,1fr) 64px 44px}.ed.m small{grid-column:1/-1;color:var(--soft);font-size:14px}
+.sw{position:relative;width:64px;padding:0;border:0;background:none}
+.sw::before{content:"";position:absolute;inset:7px 5px;border-radius:99px;background:var(--line)}
+.sw::after{content:"";position:absolute;left:8px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.35);transition:translate .15s}
+.sw[aria-checked=true]::before{background:var(--green)}.sw[aria-checked=true]::after{translate:24px 0}
 .x{padding:0;width:44px;color:var(--red)}
 .stats{width:100%;border-collapse:collapse;font-size:15px}
 .stats td,.stats th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
 .stats td:first-child,.stats th:first-child{text-align:left}
 </style>
-<div id="t-groep" class="set" hidden>
-  <h2>Vrienden</h2><div class="ed m" id="mem"></div><button data-a="addp">+ Persoon</button>
+<div id="t-set" class="set" hidden>
+  <h2>Wie is er vanavond</h2><p class="muted" style="margin:0 0 10px">Schuifje aan is aanwezig. Tik op een naam om hem te wijzigen.</p><div class="ed m" id="mem"></div><button data-a="addp">+ Persoon</button>
   <h2>Kaart en prijzen</h2><div id="drk"></div>
   <h2>Wie haalt het vaakst</h2>
   <table class="stats"><thead><tr><th>Naam</th><th>Avonden</th><th>Gehaald</th><th>Per avond</th></tr></thead><tbody id="st"></tbody></table>
-  <p class="muted">De prijzen komen van de kaart van The Prepp Club. Verandert de kaart, pas ze dan hierboven aan. Alles blijft op deze telefoon.</p>
+  <p class="muted">De prijzen komen van de kaart van The Prepp Club. Alles blijft op deze telefoon.</p>
 </div>
 </main>
 </div>
 
 <style>
 .dock{flex:none;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 max(8px,env(safe-area-inset-bottom));z-index:5}
-.cta{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;margin-bottom:8px}
-.big{min-height:62px;border:0;border-radius:16px;background:var(--gold);color:#1b1714;font:26px "Archivo Black",sans-serif;box-shadow:0 4px 0 var(--goldd)}
-.big:active{transform:translateY(2px);box-shadow:0 2px 0 var(--goldd)}
-.plus{min-height:62px;border-radius:16px;font:28px "Archivo Black",sans-serif;box-shadow:0 4px 0 var(--line)}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.big{min-height:62px;border:0;border-radius:16px;background:var(--gold);color:#1b1714;font:26px "Archivo Black",sans-serif}
+.done{width:100%;min-height:52px}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
 .tabs button{border:0;background:none;font-weight:600;color:var(--soft);min-height:44px}
 .tabs button.on{color:var(--ink);background:var(--card);box-shadow:0 1px 0 var(--line)}
-@media (max-height:430px) and (orientation:landscape){.dock .wrap{display:flex;gap:12px;align-items:center}.dock .wrap>*{flex:1;margin:0}.big,.plus{min-height:48px;font-size:20px}}
 </style>
 <div class="dock"><div class="wrap">
-  <div class="cta" id="cta"><button class="big" data-a="pick">Wie haalt?</button><button class="plus" data-a="manual" aria-label="Rondje invoeren zonder loting" title="Rondje invoeren zonder loting">+</button></div>
-  <nav class="tabs"><button data-tab="avond" class="on">Avond</button><button data-tab="af">Afrekenen</button><button data-tab="groep">Groep</button></nav>
+  <nav class="tabs" id="tabs"><button data-tab="avond">Avond</button><button data-tab="af">Afrekenen</button></nav>
+  <button class="pri done" id="done" data-a="done">Klaar</button>
 </div></div>
 
 <style>
@@ -160,7 +158,8 @@ body:has(#toast:not([hidden])) main{padding-bottom:110px}
 .prh b{display:block;font-weight:600;line-height:1.25}.prh small{display:block;color:var(--red);font-weight:600;font-size:14px}
 .prb{display:grid;gap:10px;padding:12px;background:var(--bg);border-radius:0 0 14px 14px;margin-bottom:8px}
 .opt{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
-.seg{display:flex}.seg button{padding:0 12px;font-size:14px;font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr}.ask{font-weight:600;font-size:15px}
+.seg button{padding:0 12px;font-size:14px;font-weight:600}
 .seg button:first-child{border-radius:12px 0 0 12px}.seg button:last-child{border-radius:0 12px 12px 0;border-left:0}
 .seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .step{display:flex;align-items:center;gap:4px}.step button{width:44px;padding:0;font-size:20px}.step span{min-width:34px;text-align:center;font-weight:600}
@@ -168,7 +167,6 @@ body:has(#toast:not([hidden])) main{padding-bottom:110px}
 .sh-f{position:sticky;bottom:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}
 .sh-f small{display:block;color:var(--soft)}.sh-f>span{flex:1}
 .sh-f .pri{min-width:120px;min-height:52px;font-size:17px}
-.fl{display:grid;gap:4px;font-weight:600;margin-bottom:14px}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
 .facts div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
 .facts .num{display:block;font-size:19px}.facts small{color:var(--soft);font-size:13px}
@@ -213,7 +211,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>new Date().toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
 const fmt=c=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(c/100);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NAMES=['Jens','Noella','Misha','Kevin','Terrence'];
+const NAMES=['Jens','Noella','Amisha','Kevin','Terrence'];
 // Kaart van The Prepp Club, prijzen in centen. share: staat standaard op "samen delen".
 const MENU={
   Tap:[['Hertog-Jan',380],['Hertog-Jan Weizener',400],['Leffe Blond',425],['Karmeliet',550]],
@@ -221,20 +219,22 @@ const MENU={
   '0.0':[['Bier 0.0',450],['Brand Weizener 0.0',425],['Leffe Blond 0.0',450],['Skuumkoppe 0.0',450],['Corona 0.0',500],['Desperados Virgin 0.0',450],['La Trappe Nillis 0.0',525],['Rosé bier 0.0',450],['Radler 0.0',350]],
   Wijn:[['Huiswijn droog wit',350],['Huiswijn zoet wit',350],['Huiswijn rood',350],['Klosterkrone Zoet',450],['Chardonnay',475],['Rosé',475],['Shiraz',475],['Cuvée Brut (bubbels)',575]],
   Seltzer:[['Stëlz Mango',475],['Stëlz Peach',475],['Stëlz Raspberry',475],['Stëlz 0.0 Mango',475],['Stëlz 0.0 Iced tea lemon',475]],
-  Sport:[['Eiwitlimonade Appel-kiwi',425],['Eiwitlimonade Passievrucht',425],['Eiwitlimonade Granaatappel-vlierbloesem',425],['AA Drink high energy',295],['AA Drink ISO lemon',295],['O2 Life Blue forest fruit',385],['O2 Life appel-kiwi',385],['Eiwitshake',390],['Eiwitshake met slagroom en chocolade',445],['Eiwitshake Preppy Hour (15-16 uur)',250]],
-  Borrel:[['Bittergarnituur (10)',950,1],['Bitterballen (10)',850,1],['Mini frikandellen (10)',750,1],["Gyoza's (8)",795,1],['Chicken bites (8)',795,1],['Borrelplank',1950,1],["Loaded Nacho's",1350,1],['Snack van de dag (vanaf)',250],['Mayonaise / curry / mosterd',25],['Broodje',110]],
+  Sport:[['Eiwitlimonade Appel-kiwi',425],['Eiwitlimonade Passievrucht',425],['Eiwitlimonade Granaatappel-vlierbloesem',425],['AA Drink high energy',295],['AA Drink ISO lemon',295],['O2 Life Blue forest fruit',385],['O2 Life appel-kiwi',385],['Eiwitshake',390],['Eiwitshake met slagroom en chocolade',445]],
+  Borrel:[['Bittergarnituur (10)',950,1],['Bitterballen (10)',850,1],['Mini frikandellen (10)',750,1],["Gyoza's (8)",795,1],['Chicken bites (8)',795,1],['Borrelplank',1950,1],["Loaded Nacho's",1350,1],['Mayonaise / curry / mosterd',25],['Broodje',110]],
   Zoet:[['Bananencake met walnoten',350],['Brownie',350],['Gevulde koek',300],['Cinnamon swirl',325],['Appeltaart',495],['Slagroom',75]],
   Overig:[]
 };
 const CATS=Object.keys(MENU),FOOD=['Borrel','Zoet'];
 const menu=()=>CATS.flatMap(cat=>MENU[cat].map(([name,price,share])=>({id:uid(),name,price,cat,share:!!share})));
-const newEve=()=>({date:today(),present:S.members.map(m=>m.id),left:[],leftAt:{},rounds:[],transfers:[]});
+// date blijft leeg tot het eerste rondje, anders houdt een nieuwe avond de datum van de vorige
+const newEve=()=>({date:null,present:S.members.map(m=>m.id),left:[],leftAt:{},rounds:[],transfers:[]});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.members))S={v:2,members:NAMES.map(name=>({id:uid(),name})),drinks:menu(),stats:{},eve:null};
+if(!S||!Array.isArray(S.members))S={v:3,members:NAMES.map(name=>({id:uid(),name})),drinks:menu(),stats:{},eve:null};
 S.stats=S.stats||{};
 if(!S.eve)S.eve=newEve();
 S.eve.leftAt=S.eve.leftAt||{};
+if((S.v||0)<3&&!S.members.some(m=>m.name==='Amisha'))for(const m of S.members)if(m.name==='Misha')m.name='Amisha';
 if(!S.v){ // oude opslag: voorbeeldnamen en voorbeelddrankjes vervangen, eigen aanpassingen houden
   const ph=S.members.filter(m=>/^Persoon \d+$/.test(m.name));
   if(ph.length){
@@ -244,10 +244,10 @@ if(!S.v){ // oude opslag: voorbeeldnamen en voorbeelddrankjes vervangen, eigen a
   }
   const own=(S.drinks||[]).filter(d=>!['Bier','Speciaalbier','Wijn'].includes(d.name)&&!(d.name==='Fris'&&d.price===300));
   S.drinks=[...menu(),...own.map(d=>({...d,cat:'Overig',share:false}))];
-  S.v=2;
 }
+if((S.v||0)<3){S.drinks=S.drinks.filter(d=>!['Eiwitshake Preppy Hour (15-16 uur)','Snack van de dag (vanaf)'].includes(d.name));S.v=3}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let tab='avond',sheet=null,draft={},buyer=null,armed=null,undoFn=null,toastT=null;
+let tab='avond',prev='avond',allR=false,sheet=null,draft={},snap={},buyer=null,armed=null,undoFn=null,toastT=null;
 const openCats=new Set();
 
 const E=()=>S.eve;
@@ -274,85 +274,105 @@ const ratio=id=>{const s=S.stats[id]||{ev:0,got:0};return (s.got+fetched(id))/(s
 const prod=id=>S.drinks.find(d=>d.id===id);
 const isFood=p=>FOOD.includes(p.cat);
 const lastDrink=id=>{for(let k=E().rounds.length-1;k>=0;k--){const it=E().rounds[k].items.find(i=>i.m===id&&!i.f&&!i.s&&prod(i.d));if(it)return it.d}return null};
+// Bij aanpassen houdt een product de prijs die het toen had (snap), ook als de kaart intussen anders is.
+const item=d=>snap[d]||prod(d);
+const crew=()=>sheet&&sheet.edit?present():active();
 // draft: {productId:{who:[ids],q:aantal,s:samen delen}}
-const lines=()=>Object.entries(draft).filter(([d,l])=>l.who.length&&prod(d)).map(([d,l])=>({...l,p:prod(d)}));
+const lines=()=>Object.entries(draft).filter(([d,l])=>l.who.length&&item(d)).map(([d,l])=>({...l,p:item(d)}));
 const units=l=>l.s?l.q:l.q*l.who.length;
 // Gedeelde hapjes tot op de cent verdelen: de eerste paar betalen eventueel een cent meer.
 function toItems(l){
   const base={d:l.p.id,n:l.p.name,...(isFood(l.p)?{f:1}:{})};
   if(!l.s)return l.who.flatMap(m=>Array.from({length:l.q},()=>({...base,m,p:l.p.price})));
   const tot=l.q*l.p.price,k=l.who.length,b=Math.floor(tot/k),r=tot-b*k;
-  return l.who.map((m,i)=>({...base,m,p:b+(i<r?1:0),s:1}));
+  return l.who.map((m,i)=>({...base,m,p:b+(i<r?1:0),s:1,q:l.q}));
 }
 const people=ids=>ids.map(id=>esc(nm(id))).join(', ');
-function describe(r){
-  const g=new Map();
-  for(const i of r.items){const k=i.n+(i.s?' (samen)':''),w=g.get(k)||new Map();w.set(i.m,(w.get(i.m)||0)+1);g.set(k,w)}
-  return [...g].map(([k,w])=>esc(k)+': '+[...w].map(([m,n])=>esc(nm(m))+(n>1?' '+n+'×':'')).join(', ')).join(' · ');
+// Omgekeerde van toItems: maakt van een opgeslagen rondje weer een bestelling.
+function load(r){
+  draft={};snap={};
+  for(const i of r.items){
+    const l=draft[i.d]||(draft[i.d]={who:[],q:0,s:!!i.s}),p=prod(i.d);
+    if(!l.who.includes(i.m))l.who.push(i.m);
+    if(i.s)continue;
+    if(i.m===l.who[0])l.q++;
+    snap[i.d]={id:i.d,name:i.n,price:i.p,cat:p?p.cat:i.f?'Borrel':'Overig'};
+  }
+  for(const [d,l] of Object.entries(draft))if(l.s){
+    const its=r.items.filter(i=>i.d===d),sum=its.reduce((a,i)=>a+i.p,0),p=prod(d);
+    l.q=its[0].q||(p&&p.price&&sum%p.price===0?sum/p.price:1);
+    snap[d]={id:d,name:its[0].n,price:sum/l.q,cat:p?p.cat:its[0].f?'Borrel':'Overig'};
+  }
 }
 const stuks=n=>n+(n===1?' stuk':' stuks');
 const tikkies=()=>[...E().transfers.map(t=>({...t,done:1})),...settle(present())];
-function tally(n){
-  if(!n)return '<span class="muted">nog niks gedronken</span>';
-  if(n>25)return `<span class="muted">${n} drankjes</span>`;
+function tally(n,what){
+  if(!n)return '';
+  if(n>25)return `<span>${n} ${what}</span>`;
   let s='',x=0;
   for(let g=0;g<Math.ceil(n/5);g++){const k=Math.min(5,n-g*5);for(let j=0;j<Math.min(k,4);j++)s+=`<line x1="${x+j*5+2}" y1="3" x2="${x+j*5+2}" y2="19"/>`;if(k===5)s+=`<line x1="${x}" y1="15" x2="${x+19}" y2="7"/>`;x+=26}
-  return `<svg class="tally" width="${x}" height="22" viewBox="0 0 ${x} 22" role="img" aria-label="${n} drankjes">${s}</svg>`;
+  return `<svg class="tally" width="${x}" height="22" viewBox="0 0 ${x} 22" role="img" aria-label="${n} ${what}">${s}</svg>`;
 }
 const cls=b=>b<-0.5?'neg':b>0.5?'pos':'';
 
+function stats(){$('st').innerHTML=S.members.map(m=>{const s=S.stats[m.id]||{ev:0,got:0};return `<tr><td>${esc(m.name)}</td><td>${s.ev}</td><td>${s.got}</td><td>${s.ev?(s.got/s.ev).toFixed(1):'–'}</td></tr>`}).join('')}
 function render(){
-  save();const ev=E(),ids=present();
-  $('date').textContent=ev.date;$('afDate').textContent=ev.date;
-  $('sumR').textContent=ev.rounds.length;$('sumE').textContent=fmt(ev.rounds.reduce((a,r)=>a+rsum(r),0)).replace(',00','');
-  for(const t of ['avond','af','groep'])$('t-'+t).hidden=tab!==t;
-  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  $('cta').hidden=tab!=='avond';
+  const ev=E(),ids=present(),act=active(),any=ev.rounds.length>0,set=tab==='set';
+  if(!any)ev.date=null;
+  save();
+  const date=ev.date||today(),nR=ev.rounds.length;
+  $('title').textContent=set?'Instellingen':'Rondje';$('date').textContent=date;
+  $('home').hidden=$('gear').hidden=$('date').hidden=set;
+  $('afDate').textContent=date+(any?` · ${nR} rondje${nR===1?'':'s'} · ${fmt(ev.rounds.reduce((a,r)=>a+rsum(r),0))}`:'');
+  for(const t of ['avond','af','set'])$('t-'+t).hidden=tab!==t;
+  document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('tabs').hidden=set;$('done').hidden=!set;
   document.documentElement.style.setProperty('--dock',(document.querySelector('.dock').offsetHeight+10)+'px');
-  $('board').innerHTML=ids.length?ids.map(id=>{const b=bal(id),gone=ev.left.includes(id);
-    return `<button class="tile ${gone?'gone':''}" data-a="person" data-id="${id}"><span class="tn">${esc(nm(id))}</span><span class="tb num eur ${cls(b)}">${fmt(b)}</span>${tally(drank(id))}${gone?'<span class="tag">naar huis, rekent later af</span>':''}</button>`}).join(''):'<div class="empty">Niemand aanwezig. Tik hieronder wie er zijn.</div>';
-  const abs=S.members.filter(m=>!ev.present.includes(m.id));
-  $('absent').innerHTML=`<div class="muted" style="margin-bottom:6px">${abs.length?'Niet aanwezig, tik om toe te voegen':'Iemand anders erbij?'}</div><div class="chips">${abs.map(m=>`<button class="chip" data-a="present" data-id="${m.id}">+ ${esc(m.name)}</button>`).join('')}<button class="chip" data-a="addp" style="border-style:dashed">+ Nieuw persoon</button></div>`;
-  $('nR').textContent=ev.rounds.length;
-  $('log').innerHTML=ev.rounds.length?ev.rounds.slice().reverse().map(r=>`<li><div><b>${esc(nm(r.buyer))}</b> haalde ${stuks(r.u||r.items.length)} · <span class="eur">${fmt(rsum(r))}</span><small>${describe(r)}</small></div><button data-a="delr" data-id="${r.id}">${armed==='r'+r.id?'Zeker?':'Verwijder'}</button></li>`).join(''):'<li style="display:block" class="muted">Nog geen rondjes.</li>';
-  $('afT').innerHTML=ids.map(id=>{const b=bal(id);return `<tr><td>${esc(nm(id))}${ev.left.includes(id)?' <small class="muted">naar huis</small>':''}</td><td class="eur">${fmt(paid(id))}</td><td class="eur">${fmt(cons(id))}</td><td class="eur ${cls(b)}">${fmt(b)}</td></tr>`}).join('')||'<tr><td colspan="4" class="muted">Nog niemand.</td></tr>';
-  const tk=tikkies(),act=active(),open=act.length>0,any=ev.rounds.length>0;
+  $('hero').innerHTML=(act.length?'<b>Wie<br>haalt?</b>':any?'<b class="sm">Afrekenen</b>':'<b>Wie<br>is er?</b>')+tally(nR,nR===1?'rondje':'rondjes');
+  $('manual').hidden=!act.length;
+  $('whoSec').hidden=!ids.length;
+  $('who').innerHTML=ids.map(id=>{const gone=ev.left.includes(id);return `<button class="chip ${gone?'gone':''}" data-a="person" data-id="${id}">${esc(nm(id))}${gone?' · naar huis':''}</button>`}).join('');
+  $('rSec').hidden=!any;
+  $('log').innerHTML=ev.rounds.slice().reverse().slice(0,allR?undefined:3).map(r=>`<li><button data-a="edit" data-id="${r.id}"><span><b>${esc(nm(r.buyer))}</b> <small>${r.t?r.t+' · ':''}<span class="eur">${fmt(rsum(r))}</span></small></span><i>Aanpassen</i></button></li>`).join('');
+  $('allr').hidden=nR<4;$('allr').textContent=allR?'Toon minder':`Toon alle ${nR} rondjes`;
+  const tk=tikkies(),open=act.length>0;
+  $('afT').innerHTML=ids.map(id=>{const b=bal(id);return `<tr><td>${esc(nm(id))}${open&&ev.left.includes(id)?' <small class="muted">naar huis</small>':''}</td><td class="eur">${fmt(paid(id))}</td><td class="eur">${fmt(cons(id))}</td><td class="eur ${cls(b)}">${fmt(b)}</td></tr>`}).join('')||'<tr><td colspan="4" class="muted">Nog niemand.</td></tr>';
   $('state').innerHTML=!any?'Nog geen rondjes vanavond. Hier komt straks de eindafrekening.':open?`<b>Tussenstand</b>Nog niet naar huis: ${people(act)}. Afrekenen doen jullie pas als iedereen weg is.`:'<b>Iedereen is naar huis</b>Dit is de eindafrekening. Stuur hem naar de groepsapp en sluit daarna de avond af.';
   $('tikH').textContent=open?'Tikkies als het nu klaar was':'Tikkies';
   $('allhome').hidden=!open||!any;$('copy').hidden=open||!any;$('closeEve').hidden=open||!ids.length;
   $('tik').innerHTML=tk.length?tk.map(t=>`<li class="${t.done?'done':''}"><span>${esc(nm(t.from))} → ${esc(nm(t.to))}${t.done?' · al afgerekend':''}</span><span class="num eur">${fmt(t.amt)}</span></li>`).join(''):'<li class="muted">Iedereen staat op € 0. Niks te tikkieën.</li>';
   $('closeEve').textContent=armed==='close'?'Zeker? Dit wist de avond':'Avond afsluiten';
-  $('mem').innerHTML=S.members.map(m=>`<div><input value="${esc(m.name)}" data-mn="${m.id}" aria-label="Naam"><button class="x" data-a="delm" data-id="${m.id}" aria-label="Verwijder ${esc(m.name)}">✕</button></div>`).join('');
+  $('mem').innerHTML=S.members.map(m=>{const on=act.includes(m.id),gone=ev.left.includes(m.id)&&ids.includes(m.id);return `<div><input value="${esc(m.name)}" data-mn="${m.id}" aria-label="Naam" autocomplete="off"><button class="sw" role="switch" aria-checked="${on}" data-a="here" data-id="${m.id}" aria-label="${esc(m.name)} is er"></button><button class="x" data-a="delm" data-id="${m.id}" aria-label="Verwijder ${esc(m.name)}">✕</button>${gone?`<small>Naar huis${ev.leftAt[m.id]?' om '+ev.leftAt[m.id]:''}, rekent later af</small>`:''}</div>`}).join('');
   $('drk').innerHTML=CATS.map(c=>{const ds=S.drinks.filter(d=>d.cat===c);return `<details class="cat" data-cat="${c}" ${openCats.has(c)?'open':''}><summary>${c}<small>${ds.length}</small></summary><div class="ed">${ds.map(d=>`<div><input value="${esc(d.name)}" data-dn="${d.id}" aria-label="Product"><input type="number" step="0.05" min="0" inputmode="decimal" value="${(d.price/100).toFixed(2)}" data-dp="${d.id}" aria-label="Prijs in euro"><button class="x" data-a="deld" data-id="${d.id}" aria-label="Verwijder ${esc(d.name)}">✕</button></div>`).join('')}</div><button data-a="addd" data-c="${c}">+ Product</button></details>`}).join('');
-  $('st').innerHTML=S.members.map(m=>{const s=S.stats[m.id]||{ev:0,got:0};return `<tr><td>${esc(m.name)}</td><td>${s.ev}</td><td>${s.got}</td><td>${s.ev?(s.got/s.ev).toFixed(1):'–'}</td></tr>`}).join('');
+  stats();
 }
 
 function renderSheet(){
   const sh=$('sheet');$('veil').hidden=sh.hidden=!sheet;sh.classList.toggle('tall',sheet?.t==='order');if(!sheet)return;
   const x='<button class="x" data-a="shut" aria-label="Sluiten">✕</button>';
   if(sheet.t==='order'){
-    const act=active(),ls=lines(),tot=ls.reduce((a,l)=>a+l.p.price*units(l),0),n=ls.reduce((a,l)=>a+units(l),0);
-    const recent=new Set(E().rounds.flatMap(r=>r.items.map(i=>i.d))),cats=[...(S.drinks.some(d=>recent.has(d.id))?['Vanavond']:[]),...CATS.filter(c=>S.drinks.some(d=>d.cat===c))];
+    const act=crew(),ed=sheet.edit,ls=lines(),tot=ls.reduce((a,l)=>a+l.p.price*units(l),0),n=ls.reduce((a,l)=>a+units(l),0);
+    const recent=new Set(E().rounds.flatMap(r=>r.items.map(i=>i.d))),cats=[...(ed?['Dit rondje']:S.drinks.some(d=>recent.has(d.id))?['Vanavond']:[]),...CATS.filter(c=>S.drinks.some(d=>d.cat===c))];
     if(!cats.includes(sheet.cat))sheet.cat=cats[0];
-    const list=S.drinks.filter(d=>sheet.cat==='Vanavond'?recent.has(d.id):d.cat===sheet.cat);
+    const list=sheet.cat==='Dit rondje'?sheet.had.map(item):S.drinks.filter(d=>sheet.cat==='Vanavond'?recent.has(d.id):d.cat===sheet.cat).map(d=>item(d.id));
     const none=act.filter(id=>!ls.some(l=>l.who.includes(id))),thirsty=act.filter(id=>lastDrink(id)&&!ls.some(l=>!isFood(l.p)&&l.who.includes(id)));
     const row=d=>{const l=draft[d.id]||{who:[],q:1,s:d.share},op=sheet.open===d.id,all=act.every(id=>l.who.includes(id));
-      return `<div><button class="prh" data-a="open" data-d="${d.id}" aria-expanded="${op}"><span><b>${esc(d.name)}</b>${l.who.length?`<small>${l.q>1?l.q+'× ':''}${people(l.who)}${l.s?' (samen)':''}</small>`:''}</span><span class="eur">${fmt(d.price)}</span></button>${op?`<div class="prb"><div class="chips"><button class="chip ${all?'sel':''}" data-a="all" data-d="${d.id}" aria-pressed="${all}">Iedereen</button>${act.map(id=>{const on=l.who.includes(id);return `<button class="chip ${on?'sel':''}" data-a="who" data-d="${d.id}" data-m="${id}" aria-pressed="${on}">${esc(nm(id))}</button>`}).join('')}</div><div class="opt"><div class="seg"><button class="${l.s?'':'on'}" data-a="split" data-d="${d.id}" data-s="" aria-pressed="${!l.s}">Ieder ${l.q}</button><button class="${l.s?'on':''}" data-a="split" data-d="${d.id}" data-s="1" aria-pressed="${!!l.s}">Samen delen</button></div><div class="step"><button data-a="qty" data-d="${d.id}" data-n="-1" aria-label="Eentje minder" ${l.q<2?'disabled':''}>−</button><span>${l.q}×</span><button data-a="qty" data-d="${d.id}" data-n="1" aria-label="Eentje meer">+</button></div></div>${l.s&&l.who.length?`<span class="muted">Ongeveer ${fmt(d.price*l.q/l.who.length)} per persoon</span>`:''}</div>`:''}</div>`};
+      return `<div><button class="prh" data-a="open" data-d="${d.id}" aria-expanded="${op}"><span><b>${esc(d.name)}</b>${l.who.length?`<small>${l.q>1?l.q+'× ':''}${people(l.who)}${l.s?' (samen)':''}</small>`:''}</span><span class="eur">${fmt(d.price)}</span></button>${op?`<div class="prb">${isFood(d)||l.s?`<div class="seg"><button class="${l.s?'on':''}" data-a="split" data-d="${d.id}" data-s="1" aria-pressed="${!!l.s}">Samen eten</button><button class="${l.s?'':'on'}" data-a="split" data-d="${d.id}" data-s="" aria-pressed="${!l.s}">Ieder apart</button></div><span class="ask">${l.s?'Wie eten er mee?':'Wie wil er een?'}</span>`:''}<div class="chips"><button class="chip ${all?'sel':''}" data-a="all" data-d="${d.id}" aria-pressed="${all}">Iedereen</button>${act.map(id=>{const on=l.who.includes(id);return `<button class="chip ${on?'sel':''}" data-a="who" data-d="${d.id}" data-m="${id}" aria-pressed="${on}">${esc(nm(id))}</button>`}).join('')}</div><div class="opt"><span class="muted">${l.s?(l.who.length?`Ongeveer ${fmt(d.price*l.q/l.who.length)} per persoon`:'De prijs wordt verdeeld'):'Aantal per persoon'}</span><div class="step"><button data-a="qty" data-d="${d.id}" data-n="-1" aria-label="Eentje minder" ${l.q<2?'disabled':''}>−</button><span>${l.q}×</span><button data-a="qty" data-d="${d.id}" data-n="1" aria-label="Eentje meer">+</button></div></div></div>`:''}</div>`};
     const top=sh.scrollTop,left=sh.querySelector('.cats')?.scrollLeft||0;
-    sh.innerHTML=`<div class="sh-h"><h2>Rondje invoeren</h2>${x}</div>
+    sh.innerHTML=`<div class="sh-h"><h2>${ed?'Rondje aanpassen':'Rondje invoeren'}</h2>${x}</div>
     <label class="by">Gehaald door<select id="buyer">${act.map(id=>`<option value="${id}" ${id===buyer?'selected':''}>${esc(nm(id))}</option>`).join('')}</select></label>
-    ${E().rounds.some(r=>r.items.some(i=>!i.f))?`<button class="again" data-a="again" ${thirsty.length?'':'disabled'}>${ls.length?'De rest hetzelfde drankje':'Zelfde drankjes als net'}</button>`:''}
+    ${!ed&&E().rounds.some(r=>r.items.some(i=>!i.f))?`<button class="again" data-a="again" ${thirsty.length?'':'disabled'}>${ls.length?'De rest hetzelfde drankje':'Zelfde drankjes als net'}</button>`:''}
     <div class="cats">${cats.map(c=>`<button class="chip ${c===sheet.cat?'sel':''}" data-a="cat" data-c="${c}" aria-pressed="${c===sheet.cat}">${c}</button>`).join('')}</div>
-    <div class="ord"><div>${list.map(row).join('')}</div>${ls.length?`<div class="tray"><h3>Op het dienblad</h3>${ls.map(l=>`<p><span>${units(l)}× ${esc(l.p.name)} <span class="muted">${people(l.who)}</span></span><span class="eur">${fmt(l.p.price*units(l))}</span></p>`).join('')}</div>`:''}</div>
+    <div class="ord"><div>${list.map(row).join('')}</div>${ls.length?`<div class="tray"><h3>Op het dienblad</h3>${ls.map(l=>`<p><span>${units(l)}× ${esc(l.p.name)} <span class="muted">${people(l.who)}</span></span><span class="eur">${fmt(l.p.price*units(l))}</span></p>`).join('')}</div>`:''}${ed?'<button class="danger wide" style="margin-top:16px" data-a="delr">Rondje verwijderen</button>':''}</div>
     <div class="sh-f"><span>${stuks(n)} · <b class="num eur">${fmt(tot)}</b><small>${!ls.length?'Tik op een product en kies voor wie':none.length?'Nog niks: '+people(none):'Iedereen heeft wat'}</small></span><button class="pri" data-a="save" ${ls.length&&buyer?'':'disabled'}>Opslaan</button></div>`;
     sh.scrollTop=top;sh.querySelector('.cats').scrollLeft=left;
   }else{
     const id=sheet.id,b=bal(id),gone=E().left.includes(id);
     sh.innerHTML=`<div class="sh-h"><h2>${esc(nm(id))}</h2>${x}</div>
-    <label class="fl">Naam<input id="pname" data-pn="${id}" value="${esc(nm(id))}" autocomplete="off"></label>
+    ${drank(id)?`<div style="margin-bottom:14px;color:var(--soft)">${tally(drank(id),'drankjes')}</div>`:''}
     <div class="facts"><div><span class="num eur">${fmt(paid(id))}</span><small>betaald</small></div><div><span class="num eur">${fmt(cons(id))}</span><small>verbruikt</small></div><div><span class="num eur ${cls(b)}">${fmt(b)}</span><small>saldo</small></div></div>
     ${gone?`<p class="muted">Ging ${E().leftAt[id]?'om '+E().leftAt[id]+' ':''}naar huis. Het saldo blijft staan en gaat mee in de eindafrekening.</p><button class="wide" data-a="back" data-id="${id}">Toch terug</button>`
-    :`<button class="pri wide" data-a="leave" data-id="${id}">Gaat naar huis</button><p class="muted" style="margin:0 0 12px">Doet niet meer mee met nieuwe rondjes. Betalen komt pas als iedereen naar huis is.</p>${used(id)?'':`<button class="wide" data-a="absentp" data-id="${id}">Niet aanwezig vanavond</button>`}`}
+    :`<button class="pri wide" data-a="leave" data-id="${id}">Gaat naar huis</button><p class="muted" style="margin:0 0 12px">Doet niet meer mee met nieuwe rondjes. Betalen komt pas als iedereen naar huis is.</p>`}
     <div style="height:max(14px,env(safe-area-inset-bottom))"></div>`;
   }
 }
@@ -362,7 +382,7 @@ function toast(msg,undo){undoFn=undo||null;const t=$('toast');t.innerHTML=`<span
 const nobody=()=>toast(present().length?'Iedereen is al naar huis.':'Zet eerst aan wie er zijn.');
 function openOrder(b){
   const act=active();if(!act.length){nobody();return}
-  draft={};
+  draft={};snap={};
   buyer=b&&act.includes(b)?b:act[0];$('reveal').hidden=true;openSheet({t:'order'});
 }
 let win=null;
@@ -381,24 +401,33 @@ function pick(){
   step();
 }
 
+const go=t=>{if(t==='set')prev=tab;tab=t;armed=null;render();$('scroll').scrollTop=0};
+const clock=()=>new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+const leave=m=>{E().left.push(m);E().leftAt[m]=clock()};
 document.body.addEventListener('click',e=>{
   const b=e.target.closest('[data-a],[data-tab]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id,ev=E();
-  if(b.dataset.tab){tab=b.dataset.tab;armed=null;render();$('scroll').scrollTop=0;return}
-  if(!['delr','closeEve'].includes(a))armed=null;
+  if(b.dataset.tab){go(b.dataset.tab);return}
+  if(a!=='closeEve')armed=null;
   switch(a){
-    case 'pick':pick();break;
+    case 'hero':if(active().length)pick();else go(ev.rounds.length?'af':'set');break;
+    case 'done':go(prev);break;
+    case 'allr':allR=!allR;render();break;
+    case 'edit':{const r=ev.rounds.find(r=>r.id===id);load(r);buyer=r.buyer;openSheet({t:'order',edit:id,had:Object.keys(draft)});break}
     case 'manual':openOrder(null);break;
     case 'rvorder':openOrder(win);break;
     case 'rvother':openOrder(null);break;
     case 'rvclose':$('reveal').hidden=true;break;
     case 'person':openSheet({t:'person',id});break;
     case 'shut':if(b.id==='veil'&&sheet?.t==='order'&&lines().length)break;shut();break; // mis-tik naast het scherm gooit de bestelling niet weg
-    case 'present':if(!ev.present.includes(id))ev.present.push(id);render();break;
-    case 'addp':{const nid=uid();S.members.push({id:nid,name:'Persoon '+(S.members.length+1)});ev.present.push(nid);render();if(tab==='avond')openSheet({t:'person',id:nid});setTimeout(()=>{const p=$('pname');if(p){p.focus();p.select()}},50);break}
+    case 'here': // wie al in een rondje zit gaat naar huis en houdt zijn saldo, anders gewoon afwezig
+      if(active().includes(id)){if(used(id))leave(id);else ev.present=ev.present.filter(x=>x!==id)}
+      else{ev.left=ev.left.filter(x=>x!==id);if(!ev.present.includes(id))ev.present.push(id)}
+      render();break;
+    case 'addp':{const nid=uid();S.members.push({id:nid,name:'Persoon '+(S.members.length+1)});ev.present.push(nid);render();const p=document.querySelector(`[data-mn="${nid}"]`);p.focus();p.select();break}
     case 'cat':sheet.cat=b.dataset.c;sheet.open=null;renderSheet();break;
     case 'open':sheet.open=sheet.open===b.dataset.d?null:b.dataset.d;renderSheet();break;
-    case 'all':case 'who':case 'split':case 'qty':{const d=b.dataset.d,l=draft[d]||(draft[d]={who:[],q:1,s:prod(d).share}),act=active();
+    case 'all':case 'who':case 'split':case 'qty':{const d=b.dataset.d,l=draft[d]||(draft[d]={who:[],q:1,s:item(d).share}),act=crew();
       if(a==='all')l.who=act.every(m=>l.who.includes(m))?[]:act;
       if(a==='who')l.who=act.filter(m=>(m===b.dataset.m)!==l.who.includes(m));
       if(a==='split')l.s=!!b.dataset.s;
@@ -408,36 +437,35 @@ document.body.addEventListener('click',e=>{
       for(const m of active()){const d=lastDrink(m);if(!d||has.has(m))continue;const l=draft[d]&&draft[d].who.length?draft[d]:(draft[d]={who:[],q:1,s:false});l.who.push(m)}
       renderSheet();break}
     case 'save':{const ls=lines();if(!ls.length||!buyer)return;
-      const r={id:uid(),buyer,u:ls.reduce((s,l)=>s+units(l),0),items:ls.flatMap(toItems)};ev.rounds.push(r);shut();render();
+      const data={buyer,u:ls.reduce((s,l)=>s+units(l),0),items:ls.flatMap(toItems)},old=sheet.edit&&ev.rounds.find(q=>q.id===sheet.edit);
+      if(old){const was={...old};Object.assign(old,data);shut();render();toast('Rondje aangepast',()=>Object.assign(old,was));break}
+      const r={id:uid(),t:clock(),...data};ev.date=ev.date||today();ev.rounds.push(r);shut();render();
       toast(`Rondje van ${nm(buyer)} opgeslagen`,()=>{ev.rounds=ev.rounds.filter(q=>q.id!==r.id)});break}
     case 'undo':if(undoFn)undoFn();undoFn=null;$('toast').hidden=true;render();break;
-    case 'delr':if(armed==='r'+id){ev.rounds=ev.rounds.filter(r=>r.id!==id);armed=null}else armed='r'+id;render();break;
-    case 'leave':case 'allhome':{const go=a==='leave'?[id]:active(),t=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
-      for(const m of go){ev.left.push(m);ev.leftAt[m]=t}
+    case 'delr':{const was=ev.rounds,d=ev.date;ev.rounds=was.filter(r=>r.id!==sheet.edit);shut();render();toast('Rondje verwijderd',()=>{ev.rounds=was;ev.date=d});break}
+    case 'leave':case 'allhome':{const gone=a==='leave'?[id]:active();gone.forEach(leave);
       shut();render();$('scroll').scrollTop=0;
-      toast(a==='leave'?`${nm(id)} is naar huis en rekent later af`:'Iedereen is naar huis, tijd om af te rekenen',()=>{ev.left=ev.left.filter(m=>!go.includes(m))});break}
+      toast(a==='leave'?`${nm(id)} is naar huis en rekent later af`:'Iedereen is naar huis, tijd om af te rekenen',()=>{ev.left=ev.left.filter(m=>!gone.includes(m))});break}
     case 'back':ev.left=ev.left.filter(x=>x!==id);render();renderSheet();break;
-    case 'absentp':ev.present=ev.present.filter(x=>x!==id);shut();render();break;
-    case 'copy':{const tk=tikkies();const txt=`Rondje, ${ev.date}\n`+(tk.length?tk.map(t=>`${nm(t.from)} → ${nm(t.to)}: ${fmt(t.amt)}${t.done?' (al afgerekend)':''}`).join('\n'):'Iedereen staat op € 0.');
+    case 'copy':{const tk=tikkies();const txt=`Rondje, ${ev.date||today()}\n`+(tk.length?tk.map(t=>`${nm(t.from)} → ${nm(t.to)}: ${fmt(t.amt)}${t.done?' (al afgerekend)':''}`).join('\n'):'Iedereen staat op € 0.');
       navigator.clipboard.writeText(txt).then(()=>toast('Gekopieerd, plak het in de groepsapp')).catch(()=>toast('Kopiëren lukte niet, maak een screenshot'));break}
     case 'closeEve':
       if(armed!=='close'){armed='close';render();return}
       armed=null;for(const p of present()){const s=S.stats[p]||(S.stats[p]={ev:0,got:0});s.ev++;s.got+=fetched(p)}
-      S.eve=newEve();draft={};tab='avond';render();toast('Avond afgesloten, tot de volgende!');break;
+      S.eve=newEve();draft={};allR=false;tab='avond';render();toast('Avond afgesloten, tot de volgende!');break;
     case 'delm':if(used(id)){toast('Zit in een rondje van vanavond, sluit eerst de avond af');return}
-      S.members=S.members.filter(m=>m.id!==id);ev.present=ev.present.filter(x=>x!==id);ev.left=ev.left.filter(x=>x!==id);render();break;
+      {const ms=S.members,pr=ev.present,n=nm(id);S.members=ms.filter(m=>m.id!==id);ev.present=pr.filter(x=>x!==id);ev.left=ev.left.filter(x=>x!==id);render();toast(n+' verwijderd',()=>{S.members=ms;ev.present=pr});break}
     case 'addd':S.drinks.push({id:uid(),name:'Nieuw product',price:300,cat:b.dataset.c,share:false});render();break;
-    case 'deld':if(S.drinks.length<2){toast('Minstens één product nodig');return}S.drinks=S.drinks.filter(x=>x.id!==id);render();break;
+    case 'deld':if(S.drinks.length<2){toast('Minstens één product nodig');return}{const ds=S.drinks;S.drinks=ds.filter(x=>x.id!==id);render();toast(ds.find(x=>x.id===id).name+' verwijderd',()=>{S.drinks=ds});break}
   }
 });
-document.body.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.pn){const m=S.members.find(x=>x.id===t.dataset.pn);if(m&&t.value.trim()){m.name=t.value.trim();render();$('sheet').querySelector('h2').textContent=m.name}}});
+// Alleen opslaan, niet opnieuw tekenen: anders verdwijnt de knop waar je net op tikt.
 document.body.addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(t.id==='buyer'){buyer=t.value;renderSheet()}
-  if(d.mn){const m=S.members.find(x=>x.id===d.mn);if(m)m.name=t.value.trim()||m.name;render()}
-  if(d.dn){const x=S.drinks.find(y=>y.id===d.dn);if(x)x.name=t.value.trim()||x.name;render()}
-  if(d.dp){const x=S.drinks.find(y=>y.id===d.dp),v=Math.round(parseFloat(String(t.value).replace(',','.'))*100);if(x&&v>=0)x.price=v;render()}
+  if(d.mn||d.dn){const x=(d.mn?S.members:S.drinks).find(x=>x.id===(d.mn||d.dn));if(x){x.name=t.value.trim()||x.name;t.value=x.name}save();stats()}
+  if(d.dp){const x=S.drinks.find(y=>y.id===d.dp),v=Math.round(parseFloat(String(t.value).replace(',','.'))*100);if(x){if(v>=0)x.price=v;t.value=(x.price/100).toFixed(2)}save()}
 });
+document.addEventListener('visibilitychange',()=>{if(!E().date)$('date').textContent=today()});
 document.addEventListener('toggle',e=>{const c=e.target.dataset?.cat;if(c)openCats[e.target.open?'add':'delete'](c)},true);
 // Toetsenbord open: schuif het onderste scherm erboven, zodat de knoppen bereikbaar blijven.
 const vv=window.visualViewport;
