@@ -33,6 +33,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background:lin
 .pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .chip{border-radius:999px;min-height:42px;padding:0 14px;font-size:15px}
 .chip.sel{background:var(--red);border-color:var(--red);color:#fff}
+.chev{flex:none;width:10px;height:10px;margin:0 4px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;rotate:45deg;translate:0 -3px;transition:rotate .15s,translate .15s}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -107,22 +108,23 @@ body:has(#toast:not([hidden])) main{padding-bottom:110px}
 .set h2{margin:22px 0 10px}.set h2:first-child{margin-top:0}
 .ed{display:grid;gap:8px;margin-bottom:10px}
 .ed div{display:grid;grid-template-columns:minmax(0,1fr) 100px 44px;gap:6px}
-.cat{border-top:1px solid var(--line)}.cat summary{min-height:48px;display:flex;justify-content:space-between;align-items:center;font-weight:600;cursor:pointer}.cat summary small{color:var(--soft)}.cat>button{margin-bottom:14px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;padding:0 12px}
+.cat summary{min-height:60px;margin:0 -12px;padding:8px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;border-radius:14px}
+.cat summary::-webkit-details-marker{display:none}
+.cat summary span{flex:1}.cat summary b{display:block;font-weight:600;line-height:1.3}
+.cat summary small{display:block;color:var(--soft);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat[open] summary small{display:none}.cat[open] summary .chev{rotate:-135deg;translate:0 3px}
+.cat>button{margin-bottom:14px}
 .ed.m div{grid-template-columns:minmax(0,1fr) 64px 44px}.ed.m small{grid-column:1/-1;color:var(--soft);font-size:14px}
 .sw{position:relative;width:64px;padding:0;border:0;background:none}
 .sw::before{content:"";position:absolute;inset:7px 5px;border-radius:99px;background:var(--line)}
 .sw::after{content:"";position:absolute;left:8px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.35);transition:translate .15s}
 .sw[aria-checked=true]::before{background:var(--green)}.sw[aria-checked=true]::after{translate:24px 0}
 .x{padding:0;width:44px;color:var(--red)}
-.stats{width:100%;border-collapse:collapse;font-size:15px}
-.stats td,.stats th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
-.stats td:first-child,.stats th:first-child{text-align:left}
 </style>
 <div id="t-set" class="set" hidden>
   <h2>Wie is er vanavond</h2><p class="muted" style="margin:0 0 10px">Schuifje aan is aanwezig. Tik op een naam om hem te wijzigen.</p><div class="ed m" id="mem"></div><button data-a="addp">+ Persoon</button>
-  <h2>Kaart en prijzen</h2><div id="drk"></div>
-  <h2>Wie haalt het vaakst</h2>
-  <table class="stats"><thead><tr><th>Naam</th><th>Avonden</th><th>Gehaald</th><th>Per avond</th></tr></thead><tbody id="st"></tbody></table>
+  <h2>Kaart en prijzen</h2><p class="muted" style="margin:0 0 10px">Tik op een groep om de producten en prijzen te zien.</p><div id="drk"></div>
   <p class="muted">De prijzen komen van de kaart van The Prepp Club. Alles blijft op deze telefoon.</p>
 </div>
 </main>
@@ -155,6 +157,7 @@ body:has(#toast:not([hidden])) main{padding-bottom:110px}
 .again{margin-bottom:8px;font-weight:600}
 .sheet.tall .ord{flex:1 0 auto;padding-bottom:16px}
 .prh{width:100%;min-height:54px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:8px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}
+.prh>span:first-child{flex:1}.prh .chev{width:8px;height:8px;border-color:var(--soft)}.prh[aria-expanded=true] .chev{rotate:-135deg;translate:0 3px}
 .prh b{display:block;font-weight:600;line-height:1.25}.prh small{display:block;color:var(--red);font-weight:600;font-size:14px}
 .prb{display:grid;gap:10px;padding:12px;background:var(--bg);border-radius:0 0 14px 14px;margin-bottom:8px}
 .opt{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
@@ -315,7 +318,6 @@ function tally(n,what){
 }
 const cls=b=>b<-0.5?'neg':b>0.5?'pos':'';
 
-function stats(){$('st').innerHTML=S.members.map(m=>{const s=S.stats[m.id]||{ev:0,got:0};return `<tr><td>${esc(m.name)}</td><td>${s.ev}</td><td>${s.got}</td><td>${s.ev?(s.got/s.ev).toFixed(1):'–'}</td></tr>`}).join('')}
 function render(){
   const ev=E(),ids=present(),act=active(),any=ev.rounds.length>0,set=tab==='set';
   if(!any)ev.date=null;
@@ -343,8 +345,7 @@ function render(){
   $('tik').innerHTML=tk.length?tk.map(t=>`<li class="${t.done?'done':''}"><span>${esc(nm(t.from))} → ${esc(nm(t.to))}${t.done?' · al afgerekend':''}</span><span class="num eur">${fmt(t.amt)}</span></li>`).join(''):'<li class="muted">Iedereen staat op € 0. Niks te tikkieën.</li>';
   $('closeEve').textContent=armed==='close'?'Zeker? Dit wist de avond':'Avond afsluiten';
   $('mem').innerHTML=S.members.map(m=>{const on=act.includes(m.id),gone=ev.left.includes(m.id)&&ids.includes(m.id);return `<div><input value="${esc(m.name)}" data-mn="${m.id}" aria-label="Naam" autocomplete="off"><button class="sw" role="switch" aria-checked="${on}" data-a="here" data-id="${m.id}" aria-label="${esc(m.name)} is er"></button><button class="x" data-a="delm" data-id="${m.id}" aria-label="Verwijder ${esc(m.name)}">✕</button>${gone?`<small>Naar huis${ev.leftAt[m.id]?' om '+ev.leftAt[m.id]:''}, rekent later af</small>`:''}</div>`}).join('');
-  $('drk').innerHTML=CATS.map(c=>{const ds=S.drinks.filter(d=>d.cat===c);return `<details class="cat" data-cat="${c}" ${openCats.has(c)?'open':''}><summary>${c}<small>${ds.length}</small></summary><div class="ed">${ds.map(d=>`<div><input value="${esc(d.name)}" data-dn="${d.id}" aria-label="Product"><input type="number" step="0.05" min="0" inputmode="decimal" value="${(d.price/100).toFixed(2)}" data-dp="${d.id}" aria-label="Prijs in euro"><button class="x" data-a="deld" data-id="${d.id}" aria-label="Verwijder ${esc(d.name)}">✕</button></div>`).join('')}</div><button data-a="addd" data-c="${c}">+ Product</button></details>`}).join('');
-  stats();
+  $('drk').innerHTML=CATS.map(c=>{const ds=S.drinks.filter(d=>d.cat===c);return `<details class="cat" data-cat="${c}" ${openCats.has(c)?'open':''}><summary><span><b>${c} (${ds.length})</b><small>${ds.map(d=>esc(d.name)).join(', ')||'Nog leeg, voeg zelf iets toe'}</small></span><i class="chev"></i></summary><div class="ed">${ds.map(d=>`<div><input value="${esc(d.name)}" data-dn="${d.id}" aria-label="Product"><input type="number" step="0.05" min="0" inputmode="decimal" value="${(d.price/100).toFixed(2)}" data-dp="${d.id}" aria-label="Prijs in euro"><button class="x" data-a="deld" data-id="${d.id}" aria-label="Verwijder ${esc(d.name)}">✕</button></div>`).join('')}</div><button data-a="addd" data-c="${c}">+ Product</button></details>`}).join('');
 }
 
 function renderSheet(){
@@ -357,7 +358,7 @@ function renderSheet(){
     const list=sheet.cat==='Dit rondje'?sheet.had.map(item):S.drinks.filter(d=>sheet.cat==='Vanavond'?recent.has(d.id):d.cat===sheet.cat).map(d=>item(d.id));
     const none=act.filter(id=>!ls.some(l=>l.who.includes(id))),thirsty=act.filter(id=>lastDrink(id)&&!ls.some(l=>!isFood(l.p)&&l.who.includes(id)));
     const row=d=>{const l=draft[d.id]||{who:[],q:1,s:d.share},op=sheet.open===d.id,all=act.every(id=>l.who.includes(id));
-      return `<div><button class="prh" data-a="open" data-d="${d.id}" aria-expanded="${op}"><span><b>${esc(d.name)}</b>${l.who.length?`<small>${l.q>1?l.q+'× ':''}${people(l.who)}${l.s?' (samen)':''}</small>`:''}</span><span class="eur">${fmt(d.price)}</span></button>${op?`<div class="prb">${isFood(d)||l.s?`<div class="seg"><button class="${l.s?'on':''}" data-a="split" data-d="${d.id}" data-s="1" aria-pressed="${!!l.s}">Samen eten</button><button class="${l.s?'':'on'}" data-a="split" data-d="${d.id}" data-s="" aria-pressed="${!l.s}">Ieder apart</button></div><span class="ask">${l.s?'Wie eten er mee?':'Wie wil er een?'}</span>`:''}<div class="chips"><button class="chip ${all?'sel':''}" data-a="all" data-d="${d.id}" aria-pressed="${all}">Iedereen</button>${act.map(id=>{const on=l.who.includes(id);return `<button class="chip ${on?'sel':''}" data-a="who" data-d="${d.id}" data-m="${id}" aria-pressed="${on}">${esc(nm(id))}</button>`}).join('')}</div><div class="opt"><span class="muted">${l.s?(l.who.length?`Ongeveer ${fmt(d.price*l.q/l.who.length)} per persoon`:'De prijs wordt verdeeld'):'Aantal per persoon'}</span><div class="step"><button data-a="qty" data-d="${d.id}" data-n="-1" aria-label="Eentje minder" ${l.q<2?'disabled':''}>−</button><span>${l.q}×</span><button data-a="qty" data-d="${d.id}" data-n="1" aria-label="Eentje meer">+</button></div></div></div>`:''}</div>`};
+      return `<div><button class="prh" data-a="open" data-d="${d.id}" aria-expanded="${op}"><span><b>${esc(d.name)}</b>${l.who.length?`<small>${l.q>1?l.q+'× ':''}${people(l.who)}${l.s?' (samen)':''}</small>`:''}</span><span class="eur">${fmt(d.price)}</span><i class="chev"></i></button>${op?`<div class="prb">${isFood(d)||l.s?`<div class="seg"><button class="${l.s?'on':''}" data-a="split" data-d="${d.id}" data-s="1" aria-pressed="${!!l.s}">Samen eten</button><button class="${l.s?'':'on'}" data-a="split" data-d="${d.id}" data-s="" aria-pressed="${!l.s}">Ieder apart</button></div><span class="ask">${l.s?'Wie eten er mee?':'Wie wil er een?'}</span>`:''}<div class="chips"><button class="chip ${all?'sel':''}" data-a="all" data-d="${d.id}" aria-pressed="${all}">Iedereen</button>${act.map(id=>{const on=l.who.includes(id);return `<button class="chip ${on?'sel':''}" data-a="who" data-d="${d.id}" data-m="${id}" aria-pressed="${on}">${esc(nm(id))}</button>`}).join('')}</div><div class="opt"><span class="muted">${l.s?(l.who.length?`Ongeveer ${fmt(d.price*l.q/l.who.length)} per persoon`:'De prijs wordt verdeeld'):'Aantal per persoon'}</span><div class="step"><button data-a="qty" data-d="${d.id}" data-n="-1" aria-label="Eentje minder" ${l.q<2?'disabled':''}>−</button><span>${l.q}×</span><button data-a="qty" data-d="${d.id}" data-n="1" aria-label="Eentje meer">+</button></div></div></div>`:''}</div>`};
     const top=sh.scrollTop,left=sh.querySelector('.cats')?.scrollLeft||0;
     sh.innerHTML=`<div class="sh-h"><h2>${ed?'Rondje aanpassen':'Rondje invoeren'}</h2>${x}</div>
     <label class="by">Gehaald door<select id="buyer">${act.map(id=>`<option value="${id}" ${id===buyer?'selected':''}>${esc(nm(id))}</option>`).join('')}</select></label>
@@ -462,7 +463,7 @@ document.body.addEventListener('click',e=>{
 // Alleen opslaan, niet opnieuw tekenen: anders verdwijnt de knop waar je net op tikt.
 document.body.addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(t.id==='buyer'){buyer=t.value;renderSheet()}
-  if(d.mn||d.dn){const x=(d.mn?S.members:S.drinks).find(x=>x.id===(d.mn||d.dn));if(x){x.name=t.value.trim()||x.name;t.value=x.name}save();stats()}
+  if(d.mn||d.dn){const x=(d.mn?S.members:S.drinks).find(x=>x.id===(d.mn||d.dn));if(x){x.name=t.value.trim()||x.name;t.value=x.name}save()}
   if(d.dp){const x=S.drinks.find(y=>y.id===d.dp),v=Math.round(parseFloat(String(t.value).replace(',','.'))*100);if(x){if(v>=0)x.price=v;t.value=(x.price/100).toFixed(2)}save()}
 });
 document.addEventListener('visibilitychange',()=>{if(!E().date)$('date').textContent=today()});
